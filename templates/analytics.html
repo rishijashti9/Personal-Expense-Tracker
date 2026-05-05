@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Analytics | Personal Expense Tracker{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">Pandas + Matplotlib Analysis</p>
+        <h1>Monthly Spending Summary</h1>
+        <p>Analyze income, expenses, balance, category-wise spending, and monthly trends.</p>
+    </div>
+    <form method="get" class="inline-filter">
+        <select name="month">
+            <option value="">All Months</option>
+            {% for month in months %}
+                <option value="{{ month }}" {% if selected_month == month %}selected{% endif %}>{{ month }}</option>
+            {% endfor %}
+        </select>
+        <button class="button" type="submit">Analyze</button>
+    </form>
+</section>
+
+<section class="cards">
+    <div class="card income">
+        <span>Income</span>
+        <strong>{{ summary.income | money }}</strong>
+    </div>
+    <div class="card expense">
+        <span>Expense</span>
+        <strong>{{ summary.expense | money }}</strong>
+    </div>
+    <div class="card balance">
+        <span>Balance</span>
+        <strong>{{ summary.balance | money }}</strong>
+    </div>
+    <div class="card">
+        <span>Records</span>
+        <strong>{{ summary.transactions }}</strong>
+    </div>
+</section>
+
+<section class="grid two-columns">
+    <div class="panel chart-panel">
+        <h2>Category-wise Expenses</h2>
+        {% if charts.category_expense %}
+            <img src="{{ url_for('static', filename=charts.category_expense) }}" alt="Category-wise expense chart">
+        {% else %}
+            <p class="empty">No expense data available.</p>
+        {% endif %}
+    </div>
+
+    <div class="panel chart-panel">
+        <h2>Monthly Income vs Expense</h2>
+        {% if charts.monthly_flow %}
+            <img src="{{ url_for('static', filename=charts.monthly_flow) }}" alt="Monthly income and expense chart">
+        {% else %}
+            <p class="empty">No monthly data available.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="panel chart-panel">
+    <h2>Expense Trend</h2>
+    {% if charts.expense_trend %}
+        <img src="{{ url_for('static', filename=charts.expense_trend) }}" alt="Monthly expense trend chart">
+    {% else %}
+        <p class="empty">No expense trend available.</p>
+    {% endif %}
+</section>
+
+<section class="grid two-columns">
+    <div class="panel">
+        <h2>Monthly Summary Table</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th class="right">Income</th>
+                        <th class="right">Expense</th>
+                        <th class="right">Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in monthly_summary %}
+                        <tr>
+                            <td>{{ row.month }}</td>
+                            <td class="right">{{ row.income | money }}</td>
+                            <td class="right">{{ row.expense | money }}</td>
+                            <td class="right">{{ row.balance | money }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4" class="empty">No monthly summary available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Expense by Category</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th class="right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in category_summary %}
+                        <tr>
+                            <td>{{ row.category }}</td>
+                            <td class="right">{{ row.amount | money }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="2" class="empty">No category summary available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

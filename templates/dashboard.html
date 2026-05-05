@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Personal Expense Tracker{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">Python + SQL + Pandas + Matplotlib</p>
+        <h1>Personal Expense Tracker</h1>
+        <p>Record income and expenses, perform SQL CRUD operations, and analyze monthly spending.</p>
+    </div>
+    <a class="button secondary" href="{{ url_for('seed_data') }}">Add Sample Data</a>
+</section>
+
+<section class="cards">
+    <div class="card income">
+        <span>Total Income</span>
+        <strong>{{ summary.income | money }}</strong>
+    </div>
+    <div class="card expense">
+        <span>Total Expense</span>
+        <strong>{{ summary.expense | money }}</strong>
+    </div>
+    <div class="card balance">
+        <span>Balance</span>
+        <strong>{{ summary.balance | money }}</strong>
+    </div>
+    <div class="card">
+        <span>Transactions</span>
+        <strong>{{ summary.transactions }}</strong>
+    </div>
+</section>
+
+<section class="grid two-columns">
+    <div class="panel">
+        <h2>Add Transaction</h2>
+        <form action="{{ url_for('add_transaction') }}" method="post" class="form">
+            <label>Date
+                <input type="date" name="transaction_date" value="{{ today }}" required>
+            </label>
+
+            <label>Type
+                <select name="transaction_type" id="transaction_type" required>
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                </select>
+            </label>
+
+            <label>Category
+                <select name="category" id="category_select" required>
+                    {% for category in expense_categories %}
+                        <option value="{{ category }}">{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>Description
+                <input type="text" name="description" placeholder="Example: Dinner, salary, bus ticket">
+            </label>
+
+            <label>Amount
+                <input type="number" name="amount" min="0.01" step="0.01" placeholder="500" required>
+            </label>
+
+            <label>Payment Method
+                <select name="payment_method">
+                    {% for method in payment_methods %}
+                        <option value="{{ method }}">{{ method }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <button class="button" type="submit">Save Transaction</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Filter Records</h2>
+        <form action="{{ url_for('dashboard') }}" method="get" class="form">
+            <label>Month
+                <input type="month" name="month" value="{{ filters.get('month', '') }}">
+            </label>
+
+            <label>Type
+                <select name="type">
+                    <option value="">All</option>
+                    <option value="income" {% if filters.get('type') == 'income' %}selected{% endif %}>Income</option>
+                    <option value="expense" {% if filters.get('type') == 'expense' %}selected{% endif %}>Expense</option>
+                </select>
+            </label>
+
+            <label>Category
+                <select name="category">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                        <option value="{{ category }}" {% if filters.get('category') == category %}selected{% endif %}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>Search
+                <input type="text" name="search" value="{{ filters.get('search', '') }}" placeholder="Search description/category">
+            </label>
+
+            <div class="button-row">
+                <button class="button" type="submit">Apply Filter</button>
+                <a class="button secondary" href="{{ url_for('dashboard') }}">Clear</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="section-header">
+        <h2>Recent Transactions</h2>
+        <span>{{ transactions|length }} shown</span>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Method</th>
+                    <th class="right">Amount</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                    <tr>
+                        <td>{{ transaction.transaction_date }}</td>
+                        <td><span class="badge {{ transaction.transaction_type }}">{{ transaction.transaction_type }}</span></td>
+                        <td>{{ transaction.category }}</td>
+                        <td>{{ transaction.description or '-' }}</td>
+                        <td>{{ transaction.payment_method }}</td>
+                        <td class="right">{{ transaction.amount | money }}</td>
+                        <td class="actions">
+                            <a href="{{ url_for('edit_transaction', transaction_id=transaction.id) }}">Edit</a>
+                            <form action="{{ url_for('delete_transaction', transaction_id=transaction.id) }}" method="post" onsubmit="return confirm('Delete this transaction?')">
+                                <button type="submit" class="link-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="empty">No records found. Add a transaction or click “Add Sample Data”.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+    window.expenseCategories = {{ expense_categories | tojson }};
+    window.incomeCategories = {{ income_categories | tojson }};
+</script>
+{% endblock %}
